@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Soma Sales Import — Authorization</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #1a1a1a; }
+      h1 { margin-bottom: 0.5rem; }
+      code, textarea { font-family: ui-monospace, Consolas, monospace; }
+      textarea { width: 100%; height: 5rem; padding: .6rem; border: 1px solid #ccc; border-radius: 6px; font-size: .9rem; }
+      button { margin-top: .6rem; padding: .5rem 1rem; border: 0; border-radius: 6px; background: #0b6; color: #fff; font-size: 1rem; cursor: pointer; }
+      .ok { color: #0a7a3f; } .err { color: #c0392b; }
+      .box { background: #f6f8fa; border: 1px solid #eaecef; border-radius: 8px; padding: 1rem 1.25rem; margin-top: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Soma Sales Import</h1>
+    <div id="content">Reading authorization response…</div>
+
+    <script>
+      (function () {
+        var q = new URLSearchParams(window.location.search);
+        var content = document.getElementById('content');
+        var fullUrl = window.location.href;
+        if (q.get('error')) {
+          content.innerHTML =
+            '<p class="err"><strong>Authorization failed:</strong> ' +
+            (q.get('error_description') || q.get('error')) + '</p>';
+          return;
+        }
+        if (!q.get('code')) {
+          content.innerHTML =
+            '<p>Open this page by authorizing through the Soma Sales Import tool — there is no code in this URL.</p>';
+          return;
+        }
+        content.innerHTML =
+          '<p class="ok"><strong>Authorization received.</strong></p>' +
+          '<p>Copy the full URL below and paste it back into the Soma Sales Import terminal to finish connecting:</p>' +
+          '<div class="box"><textarea id="u" readonly></textarea>' +
+          '<button id="c">Copy URL</button> <span id="m"></span></div>' +
+          '<p style="color:#777;font-size:.9rem">You can close this tab after copying. This code is one-time use and expires within minutes.</p>';
+        var ta = document.getElementById('u');
+        ta.value = fullUrl;
+        document.getElementById('c').addEventListener('click', function () {
+          ta.select();
+          navigator.clipboard.writeText(fullUrl).then(
+            function () { document.getElementById('m').textContent = 'Copied!'; },
+            function () { document.getElementById('m').textContent = 'Press Ctrl+C to copy.'; }
+          );
+        });
+      })();
+    </script>
+  </body>
+</html>
